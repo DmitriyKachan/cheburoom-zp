@@ -57,6 +57,7 @@ export function Footer() {
           </motion.a>
         </div>
       </div>
+      <p data-portfolio-disclaimer className="max-w-3xl mx-auto mt-6 px-4 text-center text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">Цей сайт створено Дмитром Качаном виключно як приклад роботи для портфоліо. Це не офіційний сайт бізнесу. Права на назви, логотипи та сторонні матеріали належать їхнім правовласникам.</p>
     </footer>
   );
 }
