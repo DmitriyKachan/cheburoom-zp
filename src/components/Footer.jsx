@@ -50,7 +50,7 @@ export function Footer() {
           <motion.a
             whileHover={{ scale: 1.08, y: -1 }}
             whileTap={{ scale: 0.95 }}
-            href={`tel:${MENU_DATA.info.phoneRaw}`}
+            href="#demo-contacts"
             className="hover:text-amber-500 transition-colors cursor-pointer"
           >
             {MENU_DATA.info.phone}

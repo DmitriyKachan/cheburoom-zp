@@ -102,10 +102,10 @@ export function Hero() {
                 whileHover={{ scale: 1.03, y: -2 }}
                 whileTap={{ scale: 0.95 }}
                 transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                href="tel:+380951991599"
+                href="#demo-contacts"
                 className="h-12 px-6 rounded-2xl bg-white dark:bg-[#121215] hover:bg-zinc-100 dark:hover:bg-[#1A1A22] text-zinc-900 dark:text-white border border-zinc-200 dark:border-[#23232E] hover:border-amber-400 dark:hover:border-amber-500/40 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 w-full sm:w-auto shadow-xs cursor-pointer whitespace-nowrap"
               >
-                <span>Зателефонувати у заклад</span>
+                <span>Демо-контакти</span>
               </motion.a>
             </motion.div>
 

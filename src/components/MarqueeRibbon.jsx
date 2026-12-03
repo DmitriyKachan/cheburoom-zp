@@ -37,7 +37,7 @@ export function MarqueeRibbon() {
     },
     {
       icon: "📍",
-      title: "вул. Олександрівська, 75 (Запоріжжя)"
+      title: "вул. Демо-Меню, 00 (Запоріжжя)"
     },
     {
       icon: "☕",

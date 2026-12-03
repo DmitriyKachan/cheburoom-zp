@@ -32,15 +32,13 @@ export function Header() {
           <motion.a 
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.97 }}
-            href="https://maps.app.goo.gl/9LYDJF5hJfDkPg2dA"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#demo-contacts"
             title="Відкрити адресу закладу в Google Картах"
             className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100/80 hover:bg-zinc-200/70 dark:bg-[#15151B] dark:hover:bg-[#1E1E26] border border-zinc-200/80 dark:border-[#23232E] text-xs transition-all cursor-pointer group"
           >
             <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0 group-hover:scale-110 transition-transform" />
             <span className="font-bold text-zinc-900 dark:text-white text-xs whitespace-nowrap">
-              Запоріжжя, <span className="font-normal text-zinc-500 dark:text-zinc-400">вул. Олександрівська, 75</span>
+              Запоріжжя, <span className="font-normal text-zinc-500 dark:text-zinc-400">вул. Демо-Меню, 00</span>
             </span>
           </motion.a>
         </div>
@@ -58,12 +56,12 @@ export function Header() {
           <motion.a
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.97 }}
-            href="tel:+380951991599"
+            href="#demo-contacts"
             className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-100/80 hover:bg-zinc-200/70 dark:bg-[#15151B] dark:hover:bg-[#1E1E26] border border-zinc-200/80 dark:border-[#23232E] text-xs font-bold text-zinc-900 dark:text-white hover:text-amber-500 dark:hover:text-amber-400 transition-all cursor-pointer group"
             title="Зателефонувати в заклад"
           >
             <Phone className="w-3.5 h-3.5 text-amber-500 shrink-0 group-hover:rotate-12 transition-transform" />
-            <span>+380 (95) 199 15 99</span>
+            <span>+380 (00) 000 00 21</span>
           </motion.a>
 
           {/* Instagram Link */}
