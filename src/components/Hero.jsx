@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/DemoCartContext';
 import { Sparkles, Plus, Clock, ShoppingBag, ShieldCheck, ArrowRight } from 'lucide-react';
 import { MENU_DATA } from '../data/menuData';
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { MENU_DATA } from '../data/menuData';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/DemoCartContext';
 import { Lock } from 'lucide-react';
 import { CheburoomLogo } from './CheburoomLogo';
 

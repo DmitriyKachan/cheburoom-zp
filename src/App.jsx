@@ -1,25 +1,22 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useCart } from './context/CartContext';
+import React, { lazy, Suspense, useState } from 'react';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
+import { useCart } from './context/DemoCartContext';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { MarqueeRibbon } from './components/MarqueeRibbon';
 import { CategoryNav } from './components/CategoryNav';
 import { DishCard } from './components/DishCard';
 import { DishModal } from './components/DishModal';
-import { CartDrawer } from './components/CartDrawer';
-import { CartCheckoutPage } from './components/CartCheckoutPage';
-import { SuccessModal } from './components/SuccessModal';
-import { ActiveOrderFloatingWidget } from './components/ActiveOrderFloatingWidget';
 import { LocationInfo } from './components/LocationInfo';
 import { Footer } from './components/Footer';
-import { AdminPage } from './components/admin/AdminPage';
-import { ShoppingBag, Check, Search, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 import { PromoBanners } from './components/PromoBanners';
 
+const CartCheckoutPage = lazy(() => import('./components/CartCheckoutPage').then(m => ({ default: m.CartCheckoutPage })));
+
 export function App() {
-  const { itemCount, subtotal, currentPage, navigateTo, toastMessage, menuItems } = useCart();
+  const { itemCount, currentPage, toastMessage, menuItems } = useCart();
   
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,11 +37,8 @@ export function App() {
     );
   }
 
-  if (currentPage === 'admin') {
-    return <AdminPage />;
-  }
-
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex flex-col selection:bg-glovo-yellow selection:text-zinc-950 bg-[#F8F9FA] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-50 transition-colors duration-200">
       <Header />
       
@@ -66,9 +60,7 @@ export function App() {
                   requestAnimationFrame(() => {
                     const el = document.getElementById('menu-catalog');
                     if (el) {
-                      const yOffset = -115;
-                      const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
-                      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                      el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
                     }
                   });
                 }}
@@ -133,7 +125,9 @@ export function App() {
               exit={{ opacity: 0, y: 24, scale: 0.99, transition: { duration: 0.25 } }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
-              <CartCheckoutPage />
+              <Suspense fallback={<p role="status" className="py-12 text-center">Відкриваємо кошик…</p>}>
+                <CartCheckoutPage />
+              </Suspense>
             </motion.div>
           )}
         </AnimatePresence>
@@ -143,12 +137,10 @@ export function App() {
 
       {/* Modals */}
       <DishModal />
-      <SuccessModal />
-      <ActiveOrderFloatingWidget />
 
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-castiron-950 text-white shadow-xl text-xs font-semibold border border-castiron-800">
+        <div role="status" className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-castiron-950 text-white shadow-xl text-xs font-semibold border border-castiron-800">
           <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
             <Check className="w-3.5 h-3.5" />
           </div>
@@ -156,5 +148,6 @@ export function App() {
         </div>
       )}
     </div>
+    </MotionConfig>
   );
 }

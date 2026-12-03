@@ -545,6 +545,7 @@ export function CartProvider({ children }) {
       } else {
         window.history.pushState({ page: 'menu' }, '', '#menu');
       }
+      window.dispatchEvent(new Event('hashchange'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };

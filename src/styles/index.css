@@ -222,3 +222,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   scrollbar-width: none;  /* Firefox */
 }
 
+
+/* Keep keyboard interaction visible without adding a ring to pointer focus. */
+#root :is(button, a, select):focus-visible {
+  outline: 2px solid #b45309;
+  outline-offset: 3px;
+}
+.dark #root :is(button, a, select):focus-visible {
+  outline-color: #fcd34d;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.scroll-smooth { scroll-behavior: auto; }
+}
