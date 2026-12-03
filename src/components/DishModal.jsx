@@ -1,6 +1,6 @@
-import React, { useState, useLayoutEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { useCart } from '../context/DemoCartContext';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useCart } from '../context/CartContext';
 import { X, Plus, Flame, Sparkles } from 'lucide-react';
 
 function getDisplayBadge(dish) {
@@ -55,21 +55,17 @@ export function DishModal() {
   const [selectedCrust, setSelectedCrust] = useState('');
   const [selectedExtras, setSelectedExtras] = useState([]);
 
-  const dialogRef = useRef(null);
-  const closeRef = useRef(null);
-
-  useLayoutEffect(() => {
-    if (!selectedDishForModal) return;
-    const dialog = dialogRef.current;
-    const opener = document.activeElement;
-    setSelectedCrust(selectedDishForModal.options?.crust?.[0]?.name || '');
-    setSelectedExtras([]);
-    if (!dialog.open) dialog.showModal();
-    closeRef.current?.focus();
-    return () => {
-      if (dialog.open) dialog.close();
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
+  useEffect(() => {
+    if (selectedDishForModal) {
+      const defaultCrust = selectedDishForModal.options?.crust
+        ? selectedDishForModal.options.crust[0].name
+        : '';
+      setSelectedCrust(defaultCrust);
+      setSelectedExtras([]);
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
   }, [selectedDishForModal]);
 
   if (!selectedDishForModal) return null;
@@ -101,14 +97,20 @@ export function DishModal() {
   const badgeColorClass = getBadgeColorClass(displayBadge, dish.badgeColor);
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="dish-modal-title"
-      className="max-h-[90dvh] m-auto w-[calc(100%-1rem)] max-w-lg overflow-y-auto rounded-3xl border border-zinc-200 bg-white text-zinc-900 shadow-2xl backdrop:bg-zinc-950/70 dark:border-zinc-800 dark:bg-[#121215] dark:text-white"
-      onCancel={e => { e.preventDefault(); setSelectedDishForModal(null); }}
-      onClick={e => { if (e.target === dialogRef.current) setSelectedDishForModal(null); }}
-    >
-      <div className="flex flex-col">
+    <AnimatePresence>
+      <div 
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-zinc-950/70 backdrop-blur-sm"
+        onClick={() => setSelectedDishForModal(null)}
+      >
+        
+        <motion.div
+          initial={{ opacity: 0, y: 40, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 40, scale: 0.96 }}
+          transition={{ type: "spring", stiffness: 350, damping: 28 }}
+          onClick={(e) => e.stopPropagation()}
+          className="w-full max-w-lg bg-white dark:bg-[#121215] rounded-t-[28px] sm:rounded-3xl overflow-hidden shadow-2xl border border-zinc-200 dark:border-[#23232E] flex flex-col max-h-[90vh] sm:max-h-[90vh]"
+        >
           {/* Mobile pull indicator */}
           <div className="w-12 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mt-2.5 mb-1 block sm:hidden shrink-0" />
 
@@ -138,7 +140,6 @@ export function DishModal() {
               whileHover={{ rotate: 90, scale: 1.15 }}
               whileTap={{ scale: 0.85 }}
               transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              ref={closeRef}
               onClick={() => setSelectedDishForModal(null)}
               className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm cursor-pointer z-10"
               aria-label="Закрити"
@@ -152,7 +153,7 @@ export function DishModal() {
 
           {/* Body */}
           <div className="p-4 sm:p-6 overflow-y-auto flex-1 overscroll-contain">
-            <h3 id="dish-modal-title" className="font-display font-black text-lg sm:text-xl text-zinc-950 dark:text-white mb-1.5">
+            <h3 className="font-display font-black text-lg sm:text-xl text-zinc-950 dark:text-white mb-1.5">
               {dish.name}
             </h3>
             <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed mb-5">
@@ -272,7 +273,9 @@ export function DishModal() {
             </motion.button>
           </div>
 
+        </motion.div>
+
       </div>
-    </dialog>
+    </AnimatePresence>
   );
 }

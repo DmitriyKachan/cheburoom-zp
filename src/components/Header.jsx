@@ -1,16 +1,16 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { useCart } from '../context/DemoCartContext';
+import { useCart } from '../context/CartContext';
 import { ShoppingBag, Sun, Moon, Phone, MapPin } from 'lucide-react';
 import { InstagramIcon } from './InstagramIcon';
 import { CheburoomLogo } from './CheburoomLogo';
 
 export function Header() {
-  const { itemCount, subtotal, currentPage, navigateTo, darkMode, toggleTheme } = useCart();
+  const { itemCount, subtotal, currentPage, navigateTo, darkMode, toggleTheme, successOrder, setSuccessOrder, openSuccessModal } = useCart();
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-md border-b border-zinc-200 dark:border-[#23232E] transition-colors">
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 min-h-12 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-4">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-15 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-4">
         
         {/* Left Section: Logo & Address */}
         <div className="flex items-center gap-2 sm:gap-4 shrink-0">
@@ -20,7 +20,7 @@ export function Header() {
             whileTap={{ scale: 0.96 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
             onClick={() => navigateTo('menu')}
-            className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer text-left"
+            className="focus:outline-none cursor-pointer text-left"
             aria-label="Головна ЧЕБУROOM"
           >
             <CheburoomLogo size="md" />
@@ -33,7 +33,7 @@ export function Header() {
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.97 }}
             href="#demo-contacts"
-            title="Демонстраційна адреса"
+            title="Відкрити адресу закладу в Google Картах"
             className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100/80 hover:bg-zinc-200/70 dark:bg-[#15151B] dark:hover:bg-[#1E1E26] border border-zinc-200/80 dark:border-[#23232E] text-xs transition-all cursor-pointer group"
           >
             <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0 group-hover:scale-110 transition-transform" />
@@ -45,7 +45,6 @@ export function Header() {
 
         {/* Right Section: Hours, Phone, Instagram, Theme, Cart */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          <span className="rounded-md border border-amber-400/70 text-zinc-800 dark:text-amber-200 px-1.5 py-0.5 text-[10px] font-bold tracking-wide" aria-label="Демонстраційний сайт">ДЕМО</span>
           
           {/* Working Hours Pill */}
           <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/50 text-xs text-emerald-800 dark:text-emerald-300 font-semibold select-none">
@@ -59,7 +58,7 @@ export function Header() {
             whileTap={{ scale: 0.97 }}
             href="#demo-contacts"
             className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-100/80 hover:bg-zinc-200/70 dark:bg-[#15151B] dark:hover:bg-[#1E1E26] border border-zinc-200/80 dark:border-[#23232E] text-xs font-bold text-zinc-900 dark:text-white hover:text-amber-500 dark:hover:text-amber-400 transition-all cursor-pointer group"
-            title="Демонстраційний телефон"
+            title="Зателефонувати в заклад"
           >
             <Phone className="w-3.5 h-3.5 text-amber-500 shrink-0 group-hover:rotate-12 transition-transform" />
             <span>+380 (00) 000 00 21</span>
@@ -93,6 +92,39 @@ export function Header() {
           >
             {darkMode ? <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 fill-amber-400/20" /> : <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-700" />}
           </motion.button>
+
+          {/* Active Order Live Tracker Pill */}
+          {successOrder && (
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => openSuccessModal ? openSuccessModal() : setSuccessOrder({ ...successOrder })}
+              className={`h-8 sm:h-10 px-2 sm:px-3 rounded-xl border flex items-center gap-1 sm:gap-1.5 cursor-pointer shadow-xs shrink-0 text-xs font-bold transition-all ${
+                successOrder.status === 'ready'
+                  ? 'bg-emerald-500 text-white border-emerald-400 animate-pulse'
+                  : successOrder.status === 'preparing'
+                  ? 'bg-blue-500/15 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border-blue-500/30'
+                  : (successOrder.status === 'cancelled' || successOrder.isDeleted)
+                  ? 'bg-rose-500/15 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                  : 'bg-amber-500/15 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border-amber-500/30'
+              }`}
+              title="Переглянути статус замовлення"
+            >
+              <span className="text-[10px] sm:text-xs whitespace-nowrap">
+                {successOrder.status === 'ready'
+                  ? '🎁 Готово!'
+                  : successOrder.status === 'preparing'
+                  ? '👨‍🍳 Готується'
+                  : (successOrder.status === 'cancelled' || successOrder.isDeleted)
+                  ? '❌ Скасовано'
+                  : '🟡 Замовлення'}
+              </span>
+              <span className="hidden md:inline text-[10px] font-mono opacity-80">
+                #{successOrder.orderId}
+              </span>
+            </motion.button>
+          )}
 
           {/* Cart Button (hidden on checkout page) */}
           {currentPage !== 'checkout' && (

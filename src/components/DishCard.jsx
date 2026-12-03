@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { useCart } from '../context/DemoCartContext';
+import { useCart } from '../context/CartContext';
 import { Plus, Minus, SlidersHorizontal, Scale, Sparkles } from 'lucide-react';
 
 function getDisplayBadge(dish) {
@@ -109,8 +109,11 @@ export function DishCard({ dish }) {
       {/* Card Body */}
       <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between">
         <div>
-          <h3 className="font-display font-bold text-sm sm:text-base text-zinc-950 dark:text-white leading-snug mb-1">
-            {isAvailable ? <button type="button" className="text-left hover:text-amber-600" onClick={() => setSelectedDishForModal(dish)}>{dish.name}</button> : dish.name}
+          <h3
+            className="font-display font-bold text-sm sm:text-base text-zinc-950 dark:text-white leading-snug hover:text-amber-500 transition-colors cursor-pointer mb-1 group-hover:translate-x-0.5 duration-200"
+            onClick={() => setSelectedDishForModal(dish)}
+          >
+            {dish.name}
           </h3>
           <p className="text-[11px] sm:text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed mb-3 sm:mb-4">
             {dish.shortDesc}
