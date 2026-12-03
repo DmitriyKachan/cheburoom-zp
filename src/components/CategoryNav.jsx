@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { MENU_DATA } from '../data/menuData';
 import { 
   Search,
@@ -43,8 +43,26 @@ export function CategoryNav({
     }
   };
 
+  const navRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const header = nav?.closest('main')?.previousElementSibling;
+    if (header?.tagName !== 'HEADER') return;
+
+    // Use the actual border-box height at every breakpoint, including the divider.
+    const syncStickyTop = () => {
+      nav.style.top = `${header.getBoundingClientRect().height}px`;
+    };
+    syncStickyTop();
+
+    const observer = new ResizeObserver(syncStickyTop);
+    observer.observe(header, { box: 'border-box' });
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <nav className="sticky top-14 sm:top-16 z-30 w-full bg-[#F8F9FA]/95 dark:bg-[#09090B]/95 backdrop-blur-md py-1.5 sm:py-2 border-y border-zinc-200/80 dark:border-[#23232E] transition-colors shadow-xs select-none">
+    <nav ref={navRef} className="sticky top-14 sm:top-16 z-30 w-full bg-[#F8F9FA]/95 dark:bg-[#09090B]/95 backdrop-blur-md py-1.5 sm:py-2 border-y border-zinc-200/80 dark:border-[#23232E] transition-colors shadow-xs select-none">
       <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-3">
         
         {/* Compact, Smaller Category Pills Row */}
