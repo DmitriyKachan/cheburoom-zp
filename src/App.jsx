@@ -7,13 +7,10 @@ import { MarqueeRibbon } from './components/MarqueeRibbon';
 import { CategoryNav } from './components/CategoryNav';
 import { DishCard } from './components/DishCard';
 import { DishModal } from './components/DishModal';
-import { CartDrawer } from './components/CartDrawer';
 import { CartCheckoutPage } from './components/CartCheckoutPage';
 import { SuccessModal } from './components/SuccessModal';
-import { ActiveOrderFloatingWidget } from './components/ActiveOrderFloatingWidget';
 import { LocationInfo } from './components/LocationInfo';
 import { Footer } from './components/Footer';
-import { AdminPage } from './components/admin/AdminPage';
 import { ShoppingBag, Check, Search, X } from 'lucide-react';
 
 import { PromoBanners } from './components/PromoBanners';
@@ -24,7 +21,7 @@ export function App() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Filter items (from synced Google Sheets or local default)
+  // The public demo uses the bundled menu only.
   let filteredItems = menuItems;
 
   if (activeCategory !== 'all') {
@@ -38,10 +35,6 @@ export function App() {
       i.shortDesc.toLowerCase().includes(q) ||
       (i.desc && i.desc.toLowerCase().includes(q))
     );
-  }
-
-  if (currentPage === 'admin') {
-    return <AdminPage />;
   }
 
   return (
@@ -144,7 +137,6 @@ export function App() {
       {/* Modals */}
       <DishModal />
       <SuccessModal />
-      <ActiveOrderFloatingWidget />
 
       {/* Toast */}
       {toastMessage && (

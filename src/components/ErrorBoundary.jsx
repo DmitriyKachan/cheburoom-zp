@@ -16,9 +16,6 @@ export class ErrorBoundary extends React.Component {
 
   handleReset = () => {
     this.setState({ hasError: false, error: null });
-    try {
-      localStorage.removeItem('cheburoom_active_order');
-    } catch {}
     window.location.reload();
   };
 

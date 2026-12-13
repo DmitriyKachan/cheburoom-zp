@@ -15,26 +15,7 @@
     <meta property="og:description" content="Пухирчасте тісто щоденного замісу, добірне м'ясо з гарячим соковитим бульйоном з-під ножа." />
     <meta property="og:image" content="https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?auto=format&fit=crop&w=1200&q=80" />
 
-    <script>
-      (function() {
-        try {
-          var saved = localStorage.getItem('cheburoom_theme');
-          var isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (isDark) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
-        } catch (e) {}
-
-        // Deter casual image right-click saving
-        document.addEventListener('contextmenu', function(e) {
-          if (e.target && e.target.tagName === 'IMG') {
-            e.preventDefault();
-          }
-        });
-      })();
-    </script>
+    <script src="/bootstrap.js"></script>
   </head>
   <body class="min-h-screen">
     <div id="root"></div>

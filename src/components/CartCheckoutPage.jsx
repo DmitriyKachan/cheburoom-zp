@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 import {
@@ -15,16 +15,12 @@ import {
   Banknote,
   CheckCircle,
   Check,
-  AlertCircle,
-  Sparkles,
   Clock,
   ShieldCheck,
-  ChevronRight,
   Info,
   Utensils
 } from 'lucide-react';
 import { MENU_DATA } from '../data/menuData';
-import { getUkrainianPhoneInfo } from '../services/phoneValidation';
 
 export function CartCheckoutPage() {
   const {
@@ -37,7 +33,6 @@ export function CartCheckoutPage() {
     subtotal,
     getTotal,
     navigateTo,
-    successOrder,
     setSuccessOrder,
     showToast,
     setSelectedDishForModal
@@ -46,42 +41,9 @@ export function CartCheckoutPage() {
   // Checkout form state
   const [pickupTiming, setPickupTiming] = useState('asap'); // 'asap' | 'preorder'
   const [preorderTime, setPreorderTime] = useState('14:00');
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('+380 (');
   const [payment, setPayment] = useState('Готівка');
   const [comment, setComment] = useState('');
   const [cutleryCount, setCutleryCount] = useState(1);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Phone validation with operator verification
-  const phoneValidation = useMemo(() => getUkrainianPhoneInfo(phone), [phone]);
-
-  // Anti-Spam state
-  const [honeypot, setHoneypot] = useState('');
-  const [showDuplicateConfirm, setShowDuplicateConfirm] = useState(false);
-  const [cooldownSeconds, setCooldownSeconds] = useState(() => {
-    try {
-      const lastOrderAt = parseInt(localStorage.getItem('cheburoom_last_order_ts') || '0', 10);
-      const diff = Math.floor((Date.now() - lastOrderAt) / 1000);
-      if (diff < 60) return 60 - diff;
-    } catch {}
-    return 0;
-  });
-
-  useEffect(() => {
-    if (cooldownSeconds <= 0) return;
-    const timer = setInterval(() => {
-      setCooldownSeconds((sec) => {
-        if (sec <= 1) {
-          clearInterval(timer);
-          return 0;
-        }
-        return sec - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [cooldownSeconds]);
-
   // Takeaway calculations (no discount)
   const total = getTotal();
 
@@ -99,137 +61,20 @@ export function CartCheckoutPage() {
       .slice(0, 4);
   }, []);
 
-  const handlePhoneChange = (e) => {
-    let val = e.target.value.replace(/\D/g, '');
-    if (val.startsWith('380')) val = val.substring(3);
-    else if (val.startsWith('0')) val = val.substring(1);
-    val = val.substring(0, 9);
-
-    let formatted = '+380';
-    if (val.length > 0) formatted += ' (' + val.substring(0, 2);
-    if (val.length >= 2) formatted += ') ' + val.substring(2, 5);
-    if (val.length >= 5) formatted += ' ' + val.substring(5, 7);
-    if (val.length >= 7) formatted += ' ' + val.substring(7, 9);
-
-    setPhone(formatted);
-  };
-
-  const processOrderSubmission = () => {
-    const addressStr = MENU_DATA.info.address.includes('Запоріжжя')
-      ? MENU_DATA.info.address
-      : `м. Запоріжжя, ${MENU_DATA.info.address}`;
-    setIsSubmitting(true);
-
-    const orderId = 'CR-' + Math.floor(100000 + Math.random() * 900000);
-
-    const itemsText = items
-      .map((i, idx) => {
-        let line = `${idx + 1}. ${i.name} × ${i.quantity} шт = ${i.unitPrice * i.quantity} ₴`;
-        if (i.crust) line += `\n   ↳ Тісто: ${i.crust}`;
-        if (i.extras && i.extras.length > 0) {
-          line += `\n   ↳ Додатки: ${i.extras.map((e) => e.name).join(', ')}`;
-        }
-        return line;
-      })
-      .join('\n');
-
-    const timingText = pickupTiming === 'asap' 
-      ? '🔥 Якнайшвидше (орієнтовно 7-10 хв)' 
-      : `⏰ На певний час (${preorderTime})`;
-
-    const paymentText = payment;
-
-    const fullOrderText = 
-`🔔 НОВЕ ЗАМОВЛЕННЯ №${orderId}
-🏛 Заклад: ЧЕБУROOM (@cheburoom.zp)
-━━━━━━━━━━━━━━━━━━━━
-👤 Клієнт: ${name}
-📞 Телефон: ${phone}
-📍 Отримання: 🏃 Самовивіз
-⏱ Час: ${timingText}
-🏠 Точка видачі: ${addressStr}
-💳 Оплата: ${paymentText}
-🍴 Прибори/серветки: ${cutleryCount} шт.
-${comment.trim() ? '💬 Коментар: ' + comment.trim() + '\n' : ''}━━━━━━━━━━━━━━━━━━━━
-📋 СКЛАД ЗАМОВЛЕННЯ:
-${itemsText}
-
-🔥 РАЗОМ ДО СПЛАТИ: ${total} ₴`;
-
-    // Anti-spam cooldown stamp
-    try {
-      localStorage.setItem('cheburoom_last_order_ts', Date.now().toString());
-    } catch {}
-    setCooldownSeconds(60);
-
-    // Open success modal
-    setTimeout(() => {
-      setSuccessOrder({
-        orderId,
-        name,
-        phone,
-        total,
-        subtotal,
-        discount: 0,
-        orderType: 'pickup',
-        address: addressStr,
-        timing: timingText,
-        payment: paymentText,
-        cutleryCount,
-        comment,
-        items: [...items],
-        fullOrderText
-      });
-      clearCart();
-      setIsSubmitting(false);
-    }, 400);
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    // 1. Honeypot check (Bots)
-    if (honeypot) {
-      showToast('Дякуємо! Замовлення надіслано.');
-      clearCart();
+  // The portfolio demo never accepts contact details and has no order backend.
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (!items.length) {
+      showToast('Додайте страву до кошика');
       return;
     }
-
-    // 2. Cooldown check (60s rate-limit per device)
-    if (cooldownSeconds > 0) {
-      showToast(`Зачекайте ще ${cooldownSeconds} с перед оформленням наступного замовлення`);
-      return;
-    }
-
-    if (items.length === 0) {
-      showToast('Ваш кошик порожній! Оберіть страви з меню.');
-      return;
-    }
-
-    if (!name.trim()) {
-      showToast("Будь ласка, вкажіть ваше ім'я");
-      return;
-    }
-
-    // 3. Strict Phone & Ukrainian Operator Code validation
-    if (!phoneValidation.isValid) {
-      if (phoneValidation.reason === 'invalid_operator' || phoneValidation.reason === 'repetitive_digits') {
-        showToast('Введіть справжній номер телефону');
-      } else if (phoneValidation.reason === 'incomplete_number' || phoneValidation.reason === 'incomplete_code' || phoneValidation.reason === 'empty') {
-        showToast('Вкажіть повний номер телефону');
-      } else {
-        showToast('Введіть справжній номер телефону');
-      }
-      return;
-    }
-
-    // 4. Duplicate active order confirmation
-    if (successOrder && !successOrder.isDeleted && (successOrder.status === 'new' || successOrder.status === 'preparing')) {
-      setShowDuplicateConfirm(true);
-      return;
-    }
-
-    processOrderSubmission();
+    setSuccessOrder({
+      orderId: 'ДЕМО', items, subtotal, total, payment, cutleryCount,
+      address: MENU_DATA.info.address,
+      timing: pickupTiming === 'preorder' ? preorderTime : 'Якнайшвидше'
+    });
+    setComment('');
+    clearCart();
   };
 
   return (
@@ -267,7 +112,7 @@ ${itemsText}
           {/* Secure Checkout Badge */}
           <div className="flex items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
             <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            <span>Швидке замовлення без авторизації</span>
+            <span>Демо без надсилання даних</span>
           </div>
         </div>
 
@@ -560,6 +405,7 @@ ${itemsText}
             <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
               
               <form
+                autoComplete="off"
                 onSubmit={handleSubmit}
                 className="bg-white dark:bg-[#121215] rounded-3xl border border-zinc-200 dark:border-[#23232E] p-3.5 sm:p-7 shadow-lg space-y-4 sm:space-y-5"
               >
@@ -567,10 +413,10 @@ ${itemsText}
                 {/* Section Title */}
                 <div className="border-b border-zinc-100 dark:border-[#23232E] pb-3 sm:pb-3.5">
                   <h2 className="font-display font-black text-base sm:text-lg text-zinc-950 dark:text-white">
-                    Оформлення замовлення
+                    Демонстраційне замовлення
                   </h2>
                   <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Швидкий самовивіз без черги: приготуємо до вашого приходу
+                    Особисті дані не потрібні. Замовлення нікуди не надсилається.
                   </p>
                 </div>
 
@@ -641,61 +487,14 @@ ${itemsText}
                   )}
                 </div>
 
-                {/* Recipient Details */}
-                <div className="space-y-2.5 sm:space-y-3">
-                  <div>
-                    <label htmlFor="checkout-customer-name" className="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-1">
-                      Ваше ім'я *
-                    </label>
-                    <div className="relative">
-                      <User className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
-                      <input
-                        id="checkout-customer-name"
-                        name="customerName"
-                        autoComplete="name"
-                        type="text"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Олександр"
-                        className="w-full pl-9 pr-3.5 py-2 sm:py-2.5 text-xs rounded-xl bg-zinc-50 dark:bg-[#1A1A22] border border-zinc-200 dark:border-[#23232E] text-zinc-900 dark:text-white focus:ring-2 focus:ring-glovo-yellow focus:outline-none transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="checkout-customer-phone" className="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-1">
-                      Номер телефону *
-                    </label>
-                    <div className="relative">
-                      <Phone className={`w-4 h-4 absolute left-3 top-3 transition-colors ${
-                        (phoneValidation.reason === 'invalid_operator' || phoneValidation.reason === 'repetitive_digits')
-                          ? 'text-rose-500'
-                          : 'text-zinc-400'
-                      }`} />
-                      <input
-                        id="checkout-customer-phone"
-                        name="customerPhone"
-                        autoComplete="tel"
-                        type="tel"
-                        required
-                        value={phone}
-                        onChange={handlePhoneChange}
-                        placeholder="+380 (95) 123 45 67"
-                        className={`w-full pl-9 pr-3.5 py-2 sm:py-2.5 text-xs rounded-xl border transition-all font-mono ${
-                          (phoneValidation.reason === 'invalid_operator' || phoneValidation.reason === 'repetitive_digits')
-                            ? 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-500 text-rose-700 dark:text-rose-300 focus:ring-2 focus:ring-rose-500/30 focus:outline-none'
-                            : 'bg-zinc-50 dark:bg-[#1A1A22] border-zinc-200 dark:border-[#23232E] text-zinc-900 dark:text-white focus:ring-2 focus:ring-glovo-yellow focus:outline-none'
-                        }`}
-                      />
-                    </div>
-
-                    {(phoneValidation.reason === 'invalid_operator' || phoneValidation.reason === 'repetitive_digits') && (
-                      <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-rose-500 dark:text-rose-400">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                        <span>Введіть справжній номер телефону</span>
-                      </p>
-                    )}
+                {/* Example contact information only, without form fields or autofill. */}
+                <div className="space-y-2.5">
+                  <p className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Отримувач (демо)</p>
+                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#1A1A22] border border-zinc-200 dark:border-[#23232E] text-xs">
+                    <User className="w-4 h-4 text-zinc-400" />
+                    Гість
+                    <Phone className="w-4 h-4 ml-2 text-zinc-400" />
+                    +380 (00) 000 00 00
                   </div>
                 </div>
 
@@ -736,11 +535,12 @@ ${itemsText}
                     </label>
                     <input
                       id="checkout-order-comment"
-                      name="orderComment"
+                      autoComplete="off"
+                      maxLength={240}
                       type="text"
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
-                      placeholder="Без цибулі, зателефонувати за 5 хв..."
+                      placeholder="Наприклад, без цибулі"
                       className="w-full px-3 py-2.5 text-xs rounded-xl bg-zinc-50 dark:bg-[#1A1A22] border border-zinc-200 dark:border-[#23232E] text-zinc-900 dark:text-white focus:ring-2 focus:ring-glovo-yellow focus:outline-none"
                     />
                   </div>
@@ -791,39 +591,22 @@ ${itemsText}
                   </div>
                 </div>
 
-                {/* Security honeypot field - invisible to genuine users */}
-                <div className="opacity-0 absolute -top-[9999px] -left-[9999px] h-0 w-0 pointer-events-none" aria-hidden="true" tabIndex={-1}>
-                  <input
-                    type="text"
-                    name="b_security_verification"
-                    value={honeypot}
-                    onChange={(e) => setHoneypot(e.target.value)}
-                    autoComplete="off"
-                    tabIndex={-1}
-                  />
-                </div>
-
                 {/* Submit Order CTA */}
                 <motion.button
                   type="submit"
-                  disabled={isSubmitting || cooldownSeconds > 0}
-                  whileHover={{ scale: (isSubmitting || cooldownSeconds > 0) ? 1 : 1.02, y: (isSubmitting || cooldownSeconds > 0) ? 0 : -2 }}
-                  whileTap={{ scale: (isSubmitting || cooldownSeconds > 0) ? 1 : 0.96 }}
+                  whileHover={{ scale: 1.02, y: -2 }}
+                  whileTap={{ scale: 0.96 }}
                   transition={{ type: "spring", stiffness: 400, damping: 20 }}
                   className="w-full h-12 sm:h-14 px-3 sm:px-6 rounded-2xl bg-glovo-yellow hover:bg-glovo-yellow-hover text-zinc-950 font-display font-black text-xs min-[360px]:text-sm sm:text-base flex items-center justify-center gap-2 sm:gap-2.5 btn-glow-yellow animate-shimmer disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer group/submit select-none shadow-md shadow-amber-400/25"
                 >
                   <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-950 group-hover/submit:scale-120 group-hover/submit:rotate-6 transition-transform duration-300 shrink-0" />
                   <span className="truncate">
-                    {isSubmitting
-                      ? 'Оформлення...'
-                      : cooldownSeconds > 0
-                      ? `⏱️ Зачекайте ${cooldownSeconds} с...`
-                      : `Підтвердити замовлення • ${total} ₴`}
+                    Переглянути демозамовлення • {total} ₴
                   </span>
                 </motion.button>
 
                 <p className="text-[11px] text-center text-zinc-400 leading-relaxed">
-                  Натискаючи кнопку, ви підтверджуєте замовлення без потреби в телефонних дзвінках.
+                  Це приклад для портфоліо. Оплата та передача замовлення до закладу не відбуваються.
                 </p>
 
               </form>
@@ -833,52 +616,6 @@ ${itemsText}
         )}
 
       </div>
-
-      {/* Duplicate Active Order Warning Modal */}
-      <AnimatePresence>
-        {showDuplicateConfirm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-xs">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 15 }}
-              className="w-full max-w-md p-6 rounded-3xl bg-white dark:bg-[#15151C] border border-zinc-200 dark:border-zinc-800 shadow-2xl space-y-4"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center mx-auto text-xl">
-                ⚠️
-              </div>
-              <div className="text-center space-y-1.5">
-                <h3 className="font-display font-black text-base text-zinc-950 dark:text-white">
-                  У вас вже є активне замовлення!
-                </h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                  Ваше попереднє замовлення <span className="font-mono font-bold text-zinc-900 dark:text-zinc-200">#{successOrder?.orderId}</span> вже обробляється на кухні. Бажаєте створити ще одне окреме замовлення?
-                </p>
-              </div>
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowDuplicateConfirm(false)}
-                  className="px-4 py-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-bold transition-colors cursor-pointer"
-                >
-                  Скасувати
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowDuplicateConfirm(false);
-                    processOrderSubmission();
-                  }}
-                  className="px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-black shadow-sm transition-colors cursor-pointer"
-                >
-                  Так, оформити ще одне
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
     </div>
   );
 }
